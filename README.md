@@ -14,8 +14,8 @@ npm run build
 
 `assets/css/site-source.css` es la fuente de estilos y `tailwind.config.cjs`
 define el tema y los archivos que analiza Tailwind. El resultado
-`assets/css/site.css` se versiona: GitHub Pages sirve los archivos de `main`
-sin necesitar Tailwind en el navegador. Regenerarlo al modificar la fuente,
+`assets/css/site.css` se versiona y se sirve como archivo estático en el VPS.
+Regenerarlo al modificar la fuente,
 la configuración o las clases de HTML y JavaScript. `assets/css/carta.css`
 contiene los estilos independientes del visor de carta.
 
@@ -41,7 +41,7 @@ y eliminación al número del restaurante. La portada enlaza la página y el
 sitemap incluye su dirección. El documento funciona sin JavaScript y utiliza
 estilos propios para apariencia clara, oscura e impresión.
 
-La página se sirve desde GitHub Pages en
+La página se sirve desde el VPS en
 `https://lagunacanrash.com/privacidad.html`. Publicarla no habilita
 la recepción de mensajes ni crea la bandeja del Admin. Antes de usar la URL en
 Meta hay que comprobar que responde sin autenticación.
@@ -86,8 +86,9 @@ La API debe permitir los orígenes públicos por CORS; este contrato ya existe
 en Admin. Public no accede a la base de datos ni usa el archivo histórico
 `assets/data/carta.json`. La opción del sitio se entrega desde Public de forma
 independiente de la ruta `/carta/publica` de Admin.
-El push a `main` publica el código fuente; la actualización efectiva de GitHub
-Pages se comprueba por separado.
+El push a `main` publica el código fuente. Luego se instala y verifica la
+revisión estática en el VPS según la sección «Sitio público» de
+[vps-deploy](https://github.com/abelardoDZV/vps-deploy).
 
 Verificación local del 2026-11-07: compilación y sintaxis JavaScript correctas;
 las dos páginas comprobadas a 320, 390, 820, 1024 y 1440 px, en ambos temas,
@@ -96,8 +97,8 @@ Con API simulada se comprobaron filas repetidas, anticipación, precios, texto
 seguro, error inicial, reintento, respuesta incompleta, conservación de la última
 lectura, recuperación y acceso sin JavaScript. Con los archivos locales servidos
 bajo ambos orígenes públicos en el navegador se verificaron el CORS real de
-Admin, sus 21 filas vigentes y la copia del teléfono. Esta comprobación no publica
-los archivos en GitHub Pages.
+Admin, sus 21 filas vigentes y la copia del teléfono. La comprobación se hizo
+con archivos locales.
 
 ## Contenido y verificaciones
 
@@ -191,5 +192,5 @@ sin primera lectura se invita a consultar por WhatsApp. Los intervalos y el rest
 de la sección mantienen la traducción ES/EN.
 
 Publicar primero Admin con la migración `c0e2a4f6b8d1` autorizada y aplicada;
-después Public. Publicar código no acredita la actualización efectiva de Pages.
+después desplegar y verificar Public en el VPS.
 Pruebas de consulta y actualización: `node --test tests/trout-prices.test.cjs`.
