@@ -609,7 +609,6 @@
             var saved = localStorage.getItem(STORAGE_KEY);
             if (saved === 'es' || saved === 'en') return saved;
         } catch (_) {
-            // El idioma sigue disponible aunque el navegador bloquee el almacenamiento.
         }
         return 'es';
     }
@@ -664,7 +663,6 @@
     }
 
     function applyTranslations() {
-        // Keep the HTML fallback when a cached dictionary does not yet include a key.
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
             var text = lookupTranslation(el.getAttribute('data-i18n'));
             if (typeof text === 'string') el.textContent = text;
@@ -705,7 +703,6 @@
         try {
             localStorage.setItem(STORAGE_KEY, lang);
         } catch (_) {
-            // La selección se conserva en memoria durante esta visita.
         }
         applyTranslations();
         document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));

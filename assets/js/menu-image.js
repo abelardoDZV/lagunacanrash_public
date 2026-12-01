@@ -18,7 +18,6 @@ function loadRenderer() {
 async function captureMenu(menu) {
   const width = Math.ceil(menu.getBoundingClientRect().width);
   const windowWidth = window.innerWidth;
-  // La carta visible se puede renovar mientras se carga el generador.
   const snapshot = menu.cloneNode(true);
   snapshot.dataset.menuCapture = '';
   snapshot.setAttribute('aria-hidden', 'true');
@@ -98,7 +97,6 @@ export function addMenuImageAction(host, getMenu) {
     notice.textContent = '';
     const image = captureMenu(getMenu());
     try {
-      // Iniciar la escritura en el clic conserva la activación de Safari.
       if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error();
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
       notice.textContent = '¡Imagen copiada! Pégala en WhatsApp.';

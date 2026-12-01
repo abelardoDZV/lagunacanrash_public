@@ -1,5 +1,7 @@
 ## Contexto compartido del proyecto
 
+Los agentes tienen prohibido añadir comentarios explicativos al código fuente. Aplicar la regla «Comentarios en código fuente» de las instrucciones comunes.
+
 Este repositorio forma parte del proyecto Laguna Canrash. Antes de trabajar, leer las instrucciones comunes y el mapa de interacciones de [lagunacanrash/AGENTS.md](https://github.com/abelardoDZV/lagunacanrash/blob/main/AGENTS.md), además de estas instrucciones locales.
 
 - Si el repositorio central está clonado como carpeta hermana, leer `../lagunacanrash/AGENTS.md`.

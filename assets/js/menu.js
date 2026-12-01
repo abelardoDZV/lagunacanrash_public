@@ -52,7 +52,6 @@ import { addMenuImageAction } from './menu-image.js?v=1';
   function render(menu) {
     const document = node('div', 'customer-menu');
     document.setAttribute('aria-label', 'Carta para clientes');
-    // Solo estructura fija; los datos recibidos se insertan como texto.
     document.innerHTML = `
       <div class="customer-menu-accent" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="customer-menu-heading">

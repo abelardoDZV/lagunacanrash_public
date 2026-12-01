@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/**
- * Genera versiones optimizadas de las imágenes raster del sitio.
- *
- * - thumb: 480px máx., WebP ~80 — rejilla de galería
- * - medium: 1280px máx., WebP ~82 — secciones / pantallas medianas
- *
- * Uso:
- *   node scripts/generate-image-variants.mjs
- *   node scripts/generate-image-variants.mjs --force
- */
 
 import {
   readFileSync,

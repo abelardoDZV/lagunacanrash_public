@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * Valida que las imágenes del catálogo (assets/data/images.json)
- * existan en assets/images/ con la ruta plana esperada.
- *
- * Uso:
- *   node scripts/validate-images.mjs
- *   node scripts/validate-images.mjs --json
- *   node scripts/validate-images.mjs --strict   (exit 1 si falta algo usado en index.html)
- */
 
 import {
   readFileSync,
@@ -49,7 +40,6 @@ function inspectFile(filename) {
         };
       }
     } catch {
-      // archivo no existe
     }
     return { filename, state: 'missing', path: relative(ROOT, fullPath) };
   }

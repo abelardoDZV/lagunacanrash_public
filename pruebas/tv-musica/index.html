@@ -26,12 +26,12 @@
 (function () {
   'use strict';
   var VERSION = 'prueba-1';
-  // Nocturnos de Chopin grabados por Musopen, CC0: https://archive.org/details/musopen-chopin
+
   var BASE_MUSICA = 'https://archive.org/download/musopen-chopin/';
   var LISTA = [["Nocturne%20B.%20108%20in%20C%20minor.mp3", 193.0], ["Nocturne%20B.%2049%20in%20C%20sharp%20minor%20%27Lento%20con%20gran%20espressione%27%20%281%29.mp3", 238.0], ["Nocturne%20Op.%2015%20no.%201%20In%20F%20major.mp3", 305.0], ["Nocturne%20Op.%2027%20no.%201%20in%20C%20sharp%20minor.mp3", 352.0], ["Nocturne%20Op.%2032%20no.%201%20in%20B%20major.mp3", 301.0], ["Nocturne%20Op.%2032%20no.%202%20in%20A%20flat%20major.mp3", 343.0], ["Nocturne%20Op.%2048%20no.%201%20in%20C%20minor.mp3", 379.0], ["Nocturne%20Op.%2048%20no.%202%20in%20F%20sharp%20minor.mp3", 496.0], ["Nocturne%20Op.%2055%20no.%201%20in%20F%20minor.mp3", 316.0], ["Nocturne%20Op.%2055%20no.%202%20in%20E%20flat%20major.mp3", 309.0], ["Nocturne%20Op.%2062%20no.%202%20in%20E%20major.mp3", 339.0], ["Nocturne%20Op.%209%20no.%202%20in%20E%20flat%20major.mp3", 276.0], ["NocturneOp.72No.1InEMinor.mp3", 272.0], ["NocturneOp.9No.1InBFlatMinor.mp3", 337.0], ["NocturneOp.9No.3.mp3", 417.0], ["NocturneOp27No2.mp3", 377.0]];
   var CARTA = 'https://admin.lagunacanrash.com/carta/publica?tv=1&compat=webos35&view=';
   var VIDEO = 'https://lagunacanrash.com/assets/images/video_drone_toda_laguna.mp4';
-  // Inicio fijo de la lista: la posición depende solo de la hora.
+
   var EPOCA = Date.UTC(2026, 0, 1) / 1000;
   var parametros = window.location.search;
   var cada = Number((/[?&]cada=(\d{2,4})/.exec(parametros) || [])[1]) || 60;
@@ -64,7 +64,7 @@
   var desde = 0;
   for (var i = 0; i < LISTA.length; i += 1) total += LISTA[i][1];
 
-  // Pista y segundo que corresponden a la hora actual.
+
   function ubicarPorHora() {
     var resto = (Date.now() / 1000 - EPOCA) % total;
     pista = 0;
@@ -139,7 +139,7 @@
       mostrarVideo();
       return;
     }
-    // Se carga en el marco oculto y se muestra cuando terminó, sin destello.
+
     var nuevo = 1 - visible;
     var marco = marcos[nuevo];
     marco.onload = function () {

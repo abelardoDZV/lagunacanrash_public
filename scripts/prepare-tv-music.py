@@ -15,7 +15,6 @@ def main():
     music = root / "assets/audio/andean-riff.mp3"
     output = root / "assets/images/video_drone_toda_laguna_andina.mp4"
 
-    # Cinco frases enlazadas suavemente; la imagen conserva su bitstream.
     filters = "".join(
         f"[{index + 1}:a]highpass=f=100,lowpass=f=6000,atempo=0.95[a{index}];"
         for index in range(5)
