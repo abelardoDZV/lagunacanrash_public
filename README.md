@@ -194,3 +194,14 @@ de la sección mantienen la traducción ES/EN.
 Publicar primero Admin con la migración `c0e2a4f6b8d1` autorizada y aplicada;
 después desplegar y verificar Public en el VPS.
 Pruebas de consulta y actualización: `node --test tests/trout-prices.test.cjs`.
+## Vista del estacionamiento para clientes
+
+`/estacionamiento/` recibe desde Admin un enlace personal por ingreso. El
+token va en el fragmento de la URL y se envía por POST al backend sin
+cookies. La página muestra la última captura y su hora de Perú, vuelve a
+consultar al recuperarse la pestaña y retira la foto al vencer el enlace.
+Admin decide cuándo hay una foto vigente y corta el acceso tras la salida.
+La página no se incluye en la navegación ni en el mapa del sitio.
+
+`node --test tests/estacionamiento.test.cjs` verifica la consulta y la
+retirada de la foto con respuestas simuladas.
