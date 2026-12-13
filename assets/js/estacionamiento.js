@@ -21,6 +21,35 @@
   let pending = false;
   let ended = false;
   let clock;
+  let visit;
+
+  async function report(token, capturedAt) {
+    if (document.hidden || ended || window.location.hash !== `#${token}`) return;
+    try {
+      if (!visit || visit.token !== token) {
+        const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+        const id = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+        visit = { token, id, opened: false, confirmed: null };
+      }
+      const currentVisit = visit;
+      if (capturedAt ? currentVisit.confirmed === capturedAt : currentVisit.opened) return;
+      const response = await fetch(`${endpoint}/uso`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, apertura: currentVisit.id, capturada_en: capturedAt }),
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        keepalive: true,
+      });
+      if (response.ok) {
+        currentVisit.opened = true;
+        if (capturedAt) currentVisit.confirmed = capturedAt;
+      }
+    } catch {
+      return;
+    }
+  }
 
   function updateClock() {
     clearTimeout(clock);
@@ -46,11 +75,13 @@
   function hideImage(message) {
     clearTimeout(clock);
     capture.hidden = true;
+    image.onload = null;
     image.removeAttribute("src");
     status.textContent = message;
   }
 
-  function show(payload) {
+  function show(payload, token) {
+    void report(token);
     const hasPhoto = payload.estado === "foto" && payload.imagen
       && Number.isFinite(Date.parse(payload.capturada_en));
     const hasNext = Number.isFinite(Date.parse(payload.proxima_captura));
@@ -65,11 +96,15 @@
     if (hasPhoto) {
       date.dateTime = payload.capturada_en;
       date.textContent = formatter.format(new Date(payload.capturada_en));
+      image.onload = () => {
+        if (!capture.hidden && !image.hidden) void report(token, payload.capturada_en);
+      };
       image.src = `data:image/jpeg;base64,${payload.imagen}`;
       status.textContent = payload.actualizacion_pendiente
         ? "No se pudo actualizar la foto. Se muestra la última captura disponible."
         : "";
     } else {
+      image.onload = null;
       image.removeAttribute("src");
       status.textContent = payload.estado === "espera"
         ? "Esperando la primera foto de tu estadía."
@@ -108,7 +143,7 @@
         ended = true;
         hideImage("Este enlace es inválido o ya terminó el acceso.");
       } else if (response.ok) {
-        show(await response.json());
+        show(await response.json(), token);
       } else {
         hideImage("Imagen no disponible. Volveremos a intentarlo.");
       }

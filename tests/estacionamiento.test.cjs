@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const { resolve } = require("node:path");
 const { setImmediate: next } = require("node:timers/promises");
 const vm = require("node:vm");
+const { webcrypto } = require("node:crypto");
 const test = require("node:test");
 
 const script = fs.readFileSync(resolve(__dirname, "../assets/js/estacionamiento.js"), "utf8");
@@ -21,6 +22,8 @@ function page(hash, responses, now = "2026-12-02T14:12:15Z") {
     restante: {},
   };
   const requests = [];
+  const reports = [];
+  const reportResponses = [];
   let timer;
   const timers = new Map();
   const handlers = {};
@@ -34,12 +37,16 @@ function page(hash, responses, now = "2026-12-02T14:12:15Z") {
   };
   vm.runInNewContext(script, {
     document,
-    window: { location: { hash }, addEventListener() {} },
+    window: { location: { hash }, crypto: webcrypto, addEventListener() {} },
     Intl, Date: Clock, AbortController,
     setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
     clearTimeout(fn) { timers.delete(fn); },
     setInterval(fn) { timer = fn; },
     async fetch(url, options) {
+      if (url.endsWith("/foto/uso")) {
+        reports.push({ url, options, data: JSON.parse(options.body) });
+        return reportResponses.shift() || { status: 204, ok: true };
+      }
       requests.push({ url, options });
       return responses.shift();
     },
@@ -54,7 +61,7 @@ function page(hash, responses, now = "2026-12-02T14:12:15Z") {
     document.hidden = hidden;
     handlers.visibilitychange();
   }
-  return { elements, requests, timers, tick, setHidden, refresh: () => timer() };
+  return { elements, requests, reports, reportResponses, timers, tick, setHidden, refresh: () => timer() };
 }
 
 test("consulta privada y retira la foto cuando termina el ingreso", async () => {
@@ -170,4 +177,66 @@ test("pausa el reloj al ocultar la página y consulta al volver", async () => {
   assert.equal(requests.length, 2);
   assert.equal(elements.captura.hidden, true);
   assert.equal(timers.size, 0);
+});
+
+test("una carga cuenta una apertura y confirma solo las fotos cargadas con la página visible", async () => {
+  const primera = "2026-12-02T14:00:00+00:00";
+  const segunda = "2026-12-02T14:30:00+00:00";
+  const photo = time => response({ estado: "foto", imagen: "AA==", capturada_en: time });
+  const { elements, reports, setHidden, refresh } = page(`#${token}`, [
+    response({ estado: "espera", proxima_captura: primera }),
+    photo(primera), photo(primera), photo(primera), photo(segunda),
+    { status: 404, ok: false },
+  ]);
+  await next();
+  assert.equal(reports.length, 1);
+  const { data, url, options } = reports[0];
+  assert.equal(url, "https://admin.lagunacanrash.com/api/public/v1/estacionamiento/foto/uso");
+  assert.equal(options.credentials, "omit");
+  assert.equal(options.referrerPolicy, "no-referrer");
+  assert.equal(options.cache, "no-store");
+  assert.equal(data.token, token);
+  assert.match(data.apertura, /^[a-f0-9]{32}$/);
+  assert.equal(data.capturada_en, undefined);
+  await refresh();
+  assert.equal(reports.length, 1);
+  setHidden(true);
+  elements.foto.onload();
+  assert.equal(reports.length, 1);
+  setHidden(false);
+  await next();
+  elements.foto.onload();
+  await next();
+  assert.deepEqual(reports[1].data, { ...data, capturada_en: primera });
+  await refresh();
+  elements.foto.onload();
+  assert.equal(reports.length, 2);
+  await refresh();
+  elements.foto.onload();
+  await next();
+  assert.deepEqual(reports[2].data, { ...data, capturada_en: segunda });
+  await refresh();
+  assert.equal(elements.foto.onload, null);
+  assert.equal(reports.length, 3);
+  const reload = page(`#${token}`, [photo(segunda)]);
+  await next();
+  assert.notEqual(reload.reports[0].data.apertura, data.apertura);
+});
+
+test("un error de registro permite ver la foto y reintentar con la misma clave", async () => {
+  const payload = response({ estado: "foto", imagen: "AA==", capturada_en: "2026-12-02T14:00:00Z" });
+  const { reports, reportResponses, elements, refresh } = page(`#${token}`, [payload, payload]);
+  reportResponses.push({ status: 503, ok: false });
+  await next();
+  assert.equal(elements.captura.hidden, false);
+  assert.equal(elements.estado.textContent, "");
+  await refresh();
+  assert.equal(reports.length, 2);
+  assert.deepEqual(reports[0].data, reports[1].data);
+});
+
+test("los enlaces rechazados no registran uso", async () => {
+  const { reports } = page(`#${token}`, [{ status: 404, ok: false }]);
+  await next();
+  assert.equal(reports.length, 0);
 });

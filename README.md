@@ -208,5 +208,14 @@ a ella, y retira la foto al vencer el enlace.
 Admin decide cuándo hay una foto vigente y corta el acceso tras la salida.
 La página no se incluye en la navegación ni en el mapa del sitio.
 
-`node --test tests/estacionamiento.test.cjs` verifica la consulta y la
-retirada de la foto con respuestas simuladas.
+Tras una respuesta válida, la página visible informa de su apertura por
+`POST /api/public/v1/estacionamiento/foto/uso`. Genera un identificador
+aleatorio de 16 bytes por carga y lo reutiliza al volver a la pestaña,
+actualizar la foto o reintentar. Al cargar la imagen informa también de
+`capturada_en`. La confirmación de uso es independiente de la consulta de
+la foto y no requiere cookies ni almacenamiento local.
+
+Instalar primero Admin con la migración `b87a0ce462d3`. Las páginas anteriores
+siguen mostrando fotos sin registrar aperturas.
+`node --test tests/estacionamiento.test.cjs` verifica la consulta, el registro
+de uso y la retirada de la foto con respuestas simuladas.
