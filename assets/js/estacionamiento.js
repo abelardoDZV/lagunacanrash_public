@@ -3,37 +3,84 @@
   const status = document.getElementById("estado");
   const capture = document.getElementById("captura");
   const image = document.getElementById("foto");
+  const current = document.getElementById("actual");
   const date = document.getElementById("fecha");
+  const age = document.getElementById("antiguedad");
+  const upcoming = document.getElementById("siguiente");
+  const nextDate = document.getElementById("proxima");
+  const remaining = document.getElementById("restante");
+  const minute = 60_000;
   const formatter = new Intl.DateTimeFormat("es-PE", {
     timeZone: "America/Lima",
     day: "numeric",
-    month: "long",
+    month: "short",
+    hour12: true,
     hour: "numeric",
     minute: "2-digit",
   });
   let pending = false;
   let ended = false;
+  let clock;
+
+  function updateClock() {
+    clearTimeout(clock);
+    if (capture.hidden || document.hidden) return;
+    const now = Date.now();
+    let delay = minute;
+    if (!current.hidden) {
+      const elapsed = Math.max(0, now - Date.parse(date.dateTime));
+      const minutes = Math.floor(elapsed / minute);
+      age.textContent = minutes ? `(hace ${minutes} min)` : "(hace menos de 1 min)";
+      delay = minute - elapsed % minute;
+    }
+    if (!upcoming.hidden) {
+      const until = Date.parse(nextDate.dateTime) - now;
+      remaining.textContent = until > 0
+        ? `(en ${Math.ceil(until / minute)} min)`
+        : "(esperando actualización)";
+      if (until > 0) delay = Math.min(delay, until % minute || minute);
+    }
+    clock = setTimeout(updateClock, delay);
+  }
 
   function hideImage(message) {
+    clearTimeout(clock);
     capture.hidden = true;
     image.removeAttribute("src");
     status.textContent = message;
   }
 
   function show(payload) {
-    if (payload.estado === "foto" && payload.imagen && payload.capturada_en) {
+    const hasPhoto = payload.estado === "foto" && payload.imagen
+      && Number.isFinite(Date.parse(payload.capturada_en));
+    const hasNext = Number.isFinite(Date.parse(payload.proxima_captura));
+    if (!hasPhoto && !hasNext) {
+      hideImage("Imagen no disponible.");
+      return;
+    }
+
+    current.hidden = !hasPhoto;
+    image.hidden = !hasPhoto;
+    upcoming.hidden = !hasNext;
+    if (hasPhoto) {
       date.dateTime = payload.capturada_en;
       date.textContent = formatter.format(new Date(payload.capturada_en));
       image.src = `data:image/jpeg;base64,${payload.imagen}`;
-      capture.hidden = false;
       status.textContent = payload.actualizacion_pendiente
         ? "No se pudo actualizar la foto. Se muestra la última captura disponible."
         : "";
-    } else if (payload.estado === "espera" && payload.proxima_captura) {
-      hideImage(`Próxima captura el ${formatter.format(new Date(payload.proxima_captura))} (hora de Perú).`);
     } else {
-      hideImage("Imagen no disponible.");
+      image.removeAttribute("src");
+      status.textContent = payload.estado === "espera"
+        ? "Esperando la primera foto de tu estadía."
+        : "Imagen no disponible.";
     }
+    if (hasNext) {
+      nextDate.dateTime = payload.proxima_captura;
+      nextDate.textContent = formatter.format(new Date(payload.proxima_captura));
+    }
+    capture.hidden = false;
+    updateClock();
   }
 
   async function refresh() {
@@ -73,8 +120,11 @@
     }
   }
 
-  document.addEventListener("visibilitychange", refresh);
+  document.addEventListener("visibilitychange", () => {
+    updateClock();
+    void refresh();
+  });
   window.addEventListener("pageshow", refresh);
-  setInterval(refresh, 60_000);
+  setInterval(refresh, minute);
   void refresh();
 })();

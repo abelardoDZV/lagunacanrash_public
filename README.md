@@ -198,8 +198,13 @@ Pruebas de consulta y actualización: `node --test tests/trout-prices.test.cjs`.
 
 `/estacionamiento/` recibe desde Admin un enlace personal por ingreso. El
 token va en el fragmento de la URL y se envía por POST al backend sin
-cookies. La página muestra la última captura y su hora de Perú, vuelve a
-consultar al recuperarse la pestaña y retira la foto al vencer el enlace.
+cookies. La página muestra la hora de Perú y la antigüedad de la última
+foto junto con la hora prevista para la próxima captura y los minutos
+restantes. La cuenta regresiva también aparece mientras se espera la primera
+foto. Al llegar la hora programada se indica que la actualización está
+pendiente hasta recibir la siguiente respuesta. La página recalcula los
+minutos localmente, consulta cada minuto con la pestaña visible y al volver
+a ella, y retira la foto al vencer el enlace.
 Admin decide cuándo hay una foto vigente y corta el acceso tras la salida.
 La página no se incluye en la navegación ni en el mapa del sitio.
 

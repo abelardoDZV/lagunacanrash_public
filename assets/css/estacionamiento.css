@@ -37,6 +37,7 @@ h1 {
   margin-block: 0 0.8rem;
   font-size: clamp(1.5rem, 5vw, 2.25rem);
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 figure {
@@ -46,7 +47,7 @@ figure {
   background: var(--surface);
 }
 
-img {
+img:not([hidden]) {
   display: block;
   width: 100%;
   height: auto;
@@ -54,4 +55,31 @@ img {
 
 figcaption {
   padding: 0.75rem 1rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+dt {
+  font-weight: 700;
+  color: var(--text);
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+time, dd span {
+  display: inline-block;
+}
+
+figcaption p {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  text-wrap: balance;
 }
