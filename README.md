@@ -76,6 +76,10 @@ se conserva la última lectura con aviso; si falla la primera carga, se ofrece
 reintentar. Sin JavaScript se indica cómo habilitarlo y el contacto de WhatsApp.
 No se muestran enlaces al dominio de Admin, tampoco en los mensajes de error.
 
+Los platos con «ceviche» o «cebiche» en el nombre, incluido el dúo, indican
+1 hora y 30 minutos de anticipación por la cocción del camote y el choclo.
+Si la API indica días de anticipación, se conserva ese plazo para esa fila.
+
 «Copiar Carta» genera el PNG del documento a doble resolución para pegarlo en
 WhatsApp. Si el portapapeles de imágenes no está disponible, abre la vista
 previa para copiar o descargar. El generador se carga al usar el botón.

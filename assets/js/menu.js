@@ -49,6 +49,10 @@ import { addMenuImageAction } from './menu-image.js?v=1';
     return button;
   }
 
+  function needsCevicheNotice(row) {
+    return row.dias_anticipacion === 0 && /\bce[vb]iche\b/i.test(row.nombre);
+  }
+
   function render(menu) {
     const document = node('div', 'customer-menu');
     document.setAttribute('aria-label', 'Carta para clientes');
@@ -68,6 +72,13 @@ import { addMenuImageAction } from './menu-image.js?v=1';
       </div>`;
     document.querySelector('.customer-menu-contact').prepend(copyPhone());
 
+    if (categories.some(([key]) => menu.productos[key].some(needsCevicheNotice))) {
+      const notice = node('p', 'customer-menu-ceviche');
+      notice.append(node('strong', '', 'Pide el ceviche con al menos 1 hora y 30 minutos de anticipación.'),
+        ' Es el tiempo de cocción del camote y el choclo.');
+      document.append(notice);
+    }
+
     for (const [key, title] of categories) {
       const section = node('section', 'customer-menu-section');
       section.append(node('h3', '', title));
@@ -81,6 +92,8 @@ import { addMenuImageAction } from './menu-image.js?v=1';
         if (row.dias_anticipacion > 0) {
           name.append(' ', node('span', 'customer-menu-advance',
             `[* ${row.dias_anticipacion} ${row.dias_anticipacion === 1 ? 'día' : 'días'} de anticipación]`));
+        } else if (needsCevicheNotice(row)) {
+          name.append(' ', node('span', 'customer-menu-advance', '[* 1 h 30 min de anticipación]'));
         }
         item.append(name, node('strong', '', `S/. ${Number(row.precio).toFixed(2)}`));
         list.append(item);
