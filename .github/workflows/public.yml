@@ -1,0 +1,59 @@
+name: Sitio público
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validar sitio y despliegue
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- assets/css/site.css
+          npm run images:validate -- --strict
+          for script in assets/js/*.js; do node --check "$script"; done
+          node --test tests/*.test.cjs
+          shellcheck scripts/deploy-public.sh tests/deploy-public.sh
+          bash tests/deploy-public.sh
+
+  publicar:
+    needs: validar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: public-vps
+    concurrency:
+      group: public-vps
+      cancel-in-progress: false
+    steps:
+      - name: Activar y comprobar la revisión en el VPS
+        env:
+          DEPLOY_KEY: ${{ secrets.PUBLIC_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ vars.PUBLIC_KNOWN_HOSTS }}
+          VPS_HOST: ${{ vars.PUBLIC_VPS_HOST }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d /var/tmp/public-ssh.XXXXXXXX)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/hosts"
+          unset DEPLOY_KEY
+          ssh -T -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 "root@$VPS_HOST" "$GITHUB_SHA"

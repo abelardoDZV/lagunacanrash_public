@@ -59,6 +59,48 @@ Referencias para la revisión del contenido:
 [deber de informar de la ANPD](https://cdn.www.gob.pe/uploads/document/file/4566447/Gui%CC%81a%20pra%CC%81ctica%20para%20la%20observancia%20del%20%C2%ABDeber%20de%20Informar%C2%BB.pdf)
 y [política de WhatsApp](https://www.whatsapp.com/legal/privacy-policy).
 
+## Despliegue automático
+
+Cada push a `main` ejecuta [Sitio público](.github/workflows/public.yml).
+También se puede repetir desde Actions sobre `main`. El primer trabajo compila
+el CSS y comprueba que coincida con el versionado, valida las imágenes y el
+JavaScript y ejecuta las pruebas del sitio y del despliegue. El segundo trabajo
+usa el entorno `public-vps`, limitado a la rama `main`. GitHub Pages está desactivado.
+
+El VPS recibe únicamente el SHA. El [instalador](scripts/deploy-public.sh)
+comprueba la punta de `main`, obtiene el código desde GitHub con una cuenta local
+sin privilegios y prepara una revisión completa en
+`/opt/lagunacanrash-public/releases/<SHA>`. Rechaza enlaces simbólicos y evita
+mezclar archivos de revisiones distintas. Para ahorrar espacio, rsync reutiliza
+los archivos idénticos mediante enlaces físicos. Solo cambia el servicio `public`.
+La comprobación compara los archivos de portada, carta, privacidad, Movilidades
+y los recursos de la carta con lo servido por HTTPS. Si falla la activación o
+la comprobación, se restaura la referencia anterior y el trabajo indica error.
+
+Para diagnosticar una entrega, revisar el trabajo de Actions, `release.env`
+y la salud del servicio. Antes de activar otra revisión se guarda la referencia
+en `history/before-<SHA>.env`. Para revertir de manera permanente, revertir el
+cambio en `main`. La recuperación manual y el Compose se describen en
+[la guía del VPS](https://github.com/abelardoDZV/vps-deploy#sitio-público).
+Los cambios de platos y precios siguen llegando desde Admin sin despliegue.
+
+### Configuración del VPS
+
+Sobre la instalación de Compose existente, crear una vez el usuario de sistema
+`canrash-public` sin inicio de sesión y con directorio propio en
+`/var/lib/canrash-public`. Inicializar con ese usuario un repositorio bare en
+`/var/lib/canrash-public/repo.git`. Crear `history` y `releases` bajo
+`/opt/lagunacanrash-public`, propiedad de root. Instalar la copia revisada de
+`scripts/deploy-public.sh` en `/usr/local/sbin/canrash-public-deploy` como
+root con modo 0755. Actualizar esa copia por separado cuando cambie el instalador.
+
+Usar una clave SSH exclusiva. En `authorized_keys` de root anteponer
+`restrict,command="/usr/local/sbin/canrash-public-deploy"` a su clave pública.
+Guardar la privada como secreto `PUBLIC_DEPLOY_KEY` del entorno. Configurar
+`PUBLIC_VPS_HOST` con el host y `PUBLIC_KNOWN_HOSTS` con la entrada completa
+de la clave del servidor verificada por un canal independiente. Las pruebas
+locales con `bash tests/deploy-public.sh` usan Git local y simulan Compose y HTTPS.
+
 ## Carta para clientes
 
 La sección `index.html#carta` y la página `carta.html` muestran la carta como
@@ -90,9 +132,7 @@ La API debe permitir los orígenes públicos por CORS; este contrato ya existe
 en Admin. Public no accede a la base de datos ni usa el archivo histórico
 `assets/data/carta.json`. La opción del sitio se entrega desde Public de forma
 independiente de la ruta `/carta/publica` de Admin.
-El push a `main` publica el código fuente. Luego se instala y verifica la
-revisión estática en el VPS según la sección «Sitio público» de
-[vps-deploy](https://github.com/abelardoDZV/vps-deploy).
+La versión estática se publica con el [despliegue automático](#despliegue-automático).
 
 Verificación local del 2026-11-07: compilación y sintaxis JavaScript correctas;
 las dos páginas comprobadas a 320, 390, 820, 1024 y 1440 px, en ambos temas,
