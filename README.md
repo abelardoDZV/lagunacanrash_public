@@ -223,3 +223,19 @@ Instalar primero Admin con la migración `b87a0ce462d3`. Las páginas anteriores
 siguen mostrando fotos sin registrar aperturas.
 `node --test tests/estacionamiento.test.cjs` verifica la consulta, el registro
 de uso y la retirada de la foto con respuestas simuladas.
+
+## Movilidades inscritas
+
+El chat de Admin comparte manualmente `/movilidades/#<token>` durante siete
+días. La página ES/EN no aparece en el menú ni en el sitemap. Envía el
+fragmento únicamente en el cuerpo de un POST JSON sin cookies a
+`https://clientes.lagunacanrash.com/api/public/v1/transportistas/movilidades`.
+La lista muestra las capacidades y referencias temporales. Al pulsar WhatsApp
+se consulta la referencia elegida y se abre el borrador del conductor. Si el
+enlace ya no sirve, el cliente puede pedir otro por WhatsApp.
+
+Instalar la API de Admin y la revisión `e3ac9724bd16` antes de usar el flujo.
+El paquete de Public incluye `movilidades/`, los archivos de `assets/` y
+`privacidad.html`. La hoja de estilos del directorio es independiente.
+Ejecutar `node --test tests/movilidades.test.cjs` para comprobar los estados
+del enlace, la consulta y la apertura manual de WhatsApp.

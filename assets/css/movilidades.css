@@ -1,0 +1,74 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope-latin-500-800.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+[hidden], p:empty, ul:empty { display: none; }
+body {
+  --paper: #fff;
+  --muted: #425e60;
+  --line: #c6dcdd;
+  --notice: #e7eff0;
+  margin: 0;
+  background: #f7f6f1;
+  color: #163b43;
+  font: 1.0625rem/1.45 "Source Sans 3", sans-serif;
+}
+header { background: #163b43; }
+header div, main { width: min(42rem, 92%); margin: auto; }
+header div, li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+header div { padding-block: .875rem; }
+main { padding-block: clamp(1.25rem, 4vw, 2.5rem); }
+h1 { margin: 0 0 1rem; font: 800 clamp(1.45rem, 5vw, 2rem)/1.2 Manrope, sans-serif; }
+#aviso { background: var(--notice); border-left: .25rem solid #5a989f; padding: .85rem 1rem; border-radius: .5rem; font-size: 1rem; }
+ul { list-style: none; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; }
+li { padding: 1rem clamp(.875rem, 3vw, 1.4rem); }
+li + li { border-top: 1px solid var(--line); }
+strong { display: block; font: 800 1.05rem/1.5 Manrope, sans-serif; }
+small, #vence { color: var(--muted); font-size: .975rem; }
+button, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  background: #20665c;
+  border: none;
+  color: white;
+  border-radius: .75rem;
+  cursor: pointer;
+  padding: .6rem 1rem;
+  font: 650 1rem/1.3 "Source Sans 3", sans-serif;
+  text-decoration: none;
+}
+#idioma { background: transparent; padding-inline: .5rem; }
+button:hover, a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #a84b2a; outline-offset: 3px; }
+#idioma:focus-visible { outline-color: #fff; }
+button:disabled { opacity: .65; cursor: progress; }
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0c2125;
+    color: #f5f1e8;
+    --paper: #122f35;
+    --line: #36575b;
+    --muted: #c6dcdd;
+    --notice: #193940;
+  }
+  button, a { background: #a6dad0; color: #102d33; }
+  #idioma { color: white; }
+  :focus-visible { outline-color: #f7ce88; }
+}
